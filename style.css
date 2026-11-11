@@ -1,0 +1,518 @@
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+/* Tema escuro (padrão) */
+:root {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --card: #181b22;
+  --line: #2a2f3a;
+  --txt: #e8eaed;
+  --mut: #8b93a3;
+  --acc: #ffd23f;      /* texto e bordas de destaque */
+  --acc-fill: #ffd23f; /* fundo do botão principal */
+  --on-acc: #111;      /* texto sobre --acc-fill */
+  --hl: #ffd23f22;     /* fundo do time da vez */
+  --win: #2ecc71;
+  --err: #ff6b6b;
+  --max: 1200px;       /* largura máxima do conteúdo */
+}
+
+/* Tema claro: segue o sistema, a menos que o usuário escolha pelo botão */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --line: #dde1e7;
+    --txt: #16191f;
+    --mut: #5b6475;
+    --acc: #9a6700;
+    --acc-fill: #ffd23f;
+    --on-acc: #111;
+    --hl: #ffd23f40;
+    --win: #1a8a4a;
+    --err: #c62828;
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --line: #dde1e7;
+  --txt: #16191f;
+  --mut: #5b6475;
+  --acc: #9a6700;
+  --acc-fill: #ffd23f;
+  --on-acc: #111;
+  --hl: #ffd23f40;
+  --win: #1a8a4a;
+  --err: #c62828;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font: 15px/1.4 system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--txt);
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 16px 20px 32px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+h2 {
+  margin: 22px 0 8px;
+  font-size: 15px;
+  color: var(--mut);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mut {
+  color: var(--mut);
+  font-size: 13px;
+}
+
+.err {
+  color: var(--err);
+}
+
+/* ==========================================================================
+   Controles
+   ========================================================================== */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.pri {
+  background: var(--acc-fill);
+  border-color: var(--acc-fill);
+  color: var(--on-acc);
+  font-weight: 600;
+}
+
+.tabs button[aria-pressed="true"] {
+  border-color: var(--acc);
+  color: var(--acc);
+}
+
+textarea {
+  width: 100%;
+  min-height: 140px;
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+}
+
+/* ==========================================================================
+   Cabeçalho fixo
+   ========================================================================== */
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 10px 20px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+
+.top > * {
+  max-width: var(--max);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.top .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.top .tabs {
+  margin: 0;
+}
+
+.top .options {
+  margin-left: auto;
+  gap: 8px;
+}
+
+.theme-toggle {
+  padding: 6px 10px;
+  line-height: 1;
+}
+
+/* Botão liga/desliga (ex.: 3º lugar) */
+.toggle {
+  padding: 6px 10px;
+  color: var(--mut);
+}
+
+.toggle[aria-pressed="true"] {
+  border-color: var(--acc);
+  color: var(--acc);
+}
+
+.top .bar {
+  margin: 8px auto 0;
+}
+
+.top .step {
+  margin: 8px auto 0;
+}
+
+/* ==========================================================================
+   Potes e grupos (cards centralizados)
+   ========================================================================== */
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 260px));
+  justify-content: center;
+  gap: 10px;
+}
+
+.group {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.group h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--acc);
+}
+
+.team {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 -6px;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+
+.team small {
+  color: var(--mut);
+}
+
+/* Bandeiras (flag-icons) */
+.fi {
+  flex: none;
+  width: 1.33em;
+  height: 1em;
+  margin-right: 6px;
+  vertical-align: -0.1em;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/* Vaga em aberto: globo do continente no lugar da bandeira */
+.flag-map {
+  display: inline-block;
+  flex: none;
+  width: 1.33em;
+  margin-right: 6px;
+  line-height: 1;
+  text-align: center;
+}
+
+.team.empty {
+  color: var(--mut);
+}
+
+.team.drawn {
+  opacity: 0.35;
+}
+
+.team.drawn small::after {
+  content: attr(data-to);
+  margin-left: 6px;
+  color: var(--acc);
+}
+
+/* Classificação: clique para escolher 1º e 2º */
+.team.pickable {
+  cursor: pointer;
+}
+
+.team.pickable:hover,
+.team.pickable:focus-visible {
+  background: var(--hl);
+  outline: none;
+}
+
+.team.p1,
+.team.p2 {
+  font-weight: 600;
+}
+
+.pick {
+  display: inline-block;
+  min-width: 2.2em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  text-align: center;
+  color: var(--on-acc);
+  background: var(--acc-fill);
+}
+
+.team.p2 .pick {
+  color: var(--txt);
+  background: var(--line);
+}
+
+.team.current {
+  opacity: 1;
+  background: var(--hl);
+  outline: 1px solid var(--acc);
+}
+
+/* ==========================================================================
+   Passo atual e histórico
+   ========================================================================== */
+
+.step {
+  padding: 8px 12px;
+  font-size: 14px;
+  background: var(--card);
+  border-left: 3px solid var(--acc);
+  border-radius: 6px;
+}
+
+.step:empty {
+  display: none;
+}
+
+.step b {
+  color: var(--acc);
+}
+
+.history {
+  margin-top: 14px;
+}
+
+.history summary {
+  cursor: pointer;
+  color: var(--mut);
+}
+
+.history ol {
+  padding-left: 28px;
+  font-size: 13px;
+}
+
+.history li {
+  margin: 2px 0;
+}
+
+/* ==========================================================================
+   Obs: vagas em aberto
+   ========================================================================== */
+
+.obs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 320px));
+  justify-content: center;
+  gap: 10px;
+}
+
+.obs .group h3 small {
+  color: var(--mut);
+  font-weight: 400;
+}
+
+.obs ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+
+.obs li {
+  margin: 3px 0;
+}
+
+.src {
+  margin-top: 12px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.src a,
+footer a {
+  color: var(--mut);
+}
+
+/* ==========================================================================
+   Mata-mata
+   ========================================================================== */
+
+.bracket {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+  padding-bottom: 8px;
+  overflow-x: auto;
+}
+
+.round {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 8px;
+  min-width: 170px;
+}
+
+.round h4 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--mut);
+  text-transform: uppercase;
+}
+
+.match {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.slot {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.slot + .slot {
+  border-top: 1px solid var(--line);
+}
+
+.slot:disabled {
+  opacity: 1;
+  color: var(--mut);
+}
+
+.slot.win {
+  color: var(--win);
+  font-weight: 600;
+}
+
+.round h4.third {
+  margin-top: 12px;
+}
+
+.champ {
+  margin-top: 12px;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.champ b {
+  color: var(--acc);
+}
+
+/* ==========================================================================
+   Rodapé
+   ========================================================================== */
+
+footer {
+  padding: 16px 20px;
+  font-size: 12px;
+  color: var(--mut);
+  border-top: 1px solid var(--line);
+}
+
+footer p {
+  max-width: var(--max);
+  margin: 0 auto 6px;
+}
+
+/* ==========================================================================
+   Celular: controles numa linha rolável para o cabeçalho não ocupar a tela
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  main,
+  .top,
+  footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .groups,
+  .obs {
+    grid-template-columns: 1fr;
+  }
+
+  .top .bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .top .bar > * {
+    flex: none;
+  }
+
+  .top .step {
+    font-size: 13px;
+  }
+}

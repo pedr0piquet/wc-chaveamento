@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaveamento</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <h1>Chaveamento</h1>
+    <div class="bar tabs">
+      <button data-tab="copa" aria-pressed="true">Copa (grupos + mata-mata)</button>
+      <button data-tab="simples" aria-pressed="false">Chave simples (lista de nomes)</button>
+            <button class="toggle" id="optThird" aria-pressed="true" title="Mostrar a disputa de 3º lugar no mata-mata">🥉 3º lugar</button>
+    </div>
+    <div class="row options">
+      <button class="theme-toggle" id="btnTheme" aria-label="Alternar tema claro/escuro">🌙</button>
+    </div>
+  </div>
+
+  <div data-panel="copa">
+    <div class="bar">
+      <label>Seed <input id="seed" placeholder="vazio = aleatório" size="16"></label>
+      <button class="pri" id="btnDraw">Novo sorteio</button>
+      <button id="btnNext" disabled>Próximo time ▶</button>
+      <button id="btnPot" disabled>Completar pote ▶▶</button>
+      <button id="btnAll" disabled>Até o fim ⏭</button>
+      <button id="btnKO" disabled title="Escolhe ao acaso o 1º e o 2º dos grupos que ainda estão em aberto">Completar classificação 🎲</button>
+    </div>
+    <div class="step" id="step"></div>
+  </div>
+</header>
+
+<main>
+  <div class="mut">Sorteio com restrições + mata-mata. Depois do sorteio, clique nos times de cada grupo para escolher 1º e 2º; no mata-mata, clique num time para avançá-lo.</div>
+  <div class="err" id="err"></div>
+
+  <section data-panel="copa">
+    <div class="mut" id="seedInfo"></div>
+
+    <h2>Potes</h2>
+    <div class="groups" id="pots"></div>
+
+    <h2>Grupos</h2>
+    <div class="groups" id="groups"></div>
+    <details class="history"><summary>Histórico do sorteio</summary><ol id="history"></ol></details>
+
+    <h2>Obs: vagas em aberto</h2>
+    <div class="obs" id="obs"></div>
+    <div class="src mut" id="obsSrc"></div>
+  </section>
+
+  <section data-panel="simples" hidden>
+    <div class="mut">Um nome por linha, do mais forte ao mais fraco (cabeças de chave). Faltando para 4/8/16..., os primeiros ganham bye.</div>
+    <textarea id="names">
+    Palmeiras
+    Botafogo
+    Fluminense
+    Vasco
+    Corinthians</textarea>
+    <div class="bar"><button class="pri" id="btnSimple">Montar chave</button></div>
+  </section>
+
+  <div class="bracket" id="bracket"></div>
+  <div class="champ" id="champ"></div>
+</main>
+
+<footer>
+  <p><b>Site não oficial.</b> Simulador feito por fãs, sem qualquer vínculo com a FIFA, confederações ou organizadores
+    da Copa do Mundo Feminina 2027. Os sorteios aqui são simulações e não representam o sorteio oficial.</p>
+  <p>Potes estimados e vagas provisórias (UEF1, CCF1, REP1...) até a definição oficial. Datas e confrontos vêm de fontes
+    públicas e podem estar desatualizados — confira sempre nos canais oficiais. <a href="https://www.fifa.com/pt/tournaments/womens/womensworldcup/brazil-2027/qualifiers">Mais informações aqui</a></p>
+</footer>
+</body>
+</html>
