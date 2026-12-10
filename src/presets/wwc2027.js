@@ -1,61 +1,61 @@
 // Preset: Copa do Mundo Feminina 2027 (Brasil) — 32 seleções, 8 grupos de 4,
 // 2 primeiras de cada grupo vão às oitavas.
 //
-// Classificadas até 13/10/2026: 18 seleções. As 14 vagas abertas usam siglas
-// provisórias (placeholder: true):
-//   UEF1–UEF7  repescagem da UEFA (termina em 5/12/2026)
-//   CCF1–CCF4  CONCACAF W Championship (27/11 a 5/12/2026)
-//   REP1–REP3  vencedores das chaves 1–3 da repescagem intercontinental
-//              (23/2 a 6/3/2027). Cada chave tem 2 seleções de confederações
-//              diferentes e a restrição vale para as duas: quando as chaves
-//              forem definidas, use confed: ['CONCACAF', 'UEFA'] etc. Até lá,
-//              confed: null (restrição de confederação não se aplica).
+// Potes OFICIAIS (FIFA, 7/12/2026, ranking FIFA/Coca-Cola de 7/12/2026).
+// Sorteio final: 11/12/2026, 13h30, Museu de Arte Moderna, Rio de Janeiro.
+// 29 seleções classificadas + 3 vagas da repescagem intercontinental (pote 4):
+//   REP1–REP3  vencedores das chaves 1–3 da repescagem (23/2 a 6/3/2027).
+//              Cada chave tem 2 seleções de confederações diferentes e a
+//              restrição vale para as duas (confed: [x, y]).
 //
 // Regras: "Procedimentos do Sorteio da Copa do Mundo Feminina da FIFA 2027" (FIFA, 6/11/2026).
-//   - Potes pelo ranking FIFA de 7/12/2026: pote 1 = Brasil + 7 melhores; pote 2 = 8º–15º;
-//     pote 3 = 16º–23º; pote 4 = 24º–28º + 3 vagas da repescagem.
+//   - Pote 1 = Brasil + 7 melhores; pote 2 = 8º–15º; pote 3 = 16º–23º; pote 4 = 24º–28º + repescagem.
 //   - Brasil em A1; demais do pote 1 na posição 1; potes 2–4 seguem o Apêndice B.
-//   - Máx. 1 por confederação por grupo (UEFA: 1 a 2).
+//   - Máx. 1 por confederação por grupo; UEFA: mín. 1 e máx. 2 (são 11, ou 12 se a Áustria passar).
 //   - 1º e 2º do ranking em chaves opostas do mata-mata; 3º e 4º também.
 //   - Ordem: Brasil, resto do pote 1, potes 2, 3 e 4 (esvaziando cada pote).
 //
-// ⚠️ A divisão em potes e o top 4 do ranking são ESTIMADOS. Troque quando sair o oficial.
+// ⚠️ A confirmar: confrontos das chaves da repescagem (sorteadas em 10/12/2026)
+// e o top 4 do ranking (fonte secundária: Espanha, Inglaterra, Alemanha, EUA).
 
-import { maxPerConfed, oppositeHalves } from '../constraints.js';
+import { maxPerConfed, minPer, oppositeHalves } from '../constraints.js';
 
-// iso = código ISO 3166 do país (bandeira na página)
+// iso = código da bandeira (flag-icons: ISO 3166, ou gb-eng para a Inglaterra)
 const t = (id, name, confed, iso) => ({ id, name, confed, iso });
 const tbd = (id, name, confed) => ({ id, name, confed, placeholder: true });
 
 export const pots = [
   [
-    t('BRA', 'Brasil', 'CONMEBOL', 'br'), t('ESP', 'Espanha', 'UEFA', 'es'), t('GER', 'Alemanha', 'UEFA', 'de'),
-    t('FRA', 'França', 'UEFA', 'fr'), t('JPN', 'Japão', 'AFC', 'jp'),
-    tbd('UEF1', 'Uefa 1', 'UEFA'), tbd('UEF2', 'Uefa 2', 'UEFA'), tbd('CCF1', 'Concacaf 1', 'CONCACAF'),
+    t('BRA', 'Brasil', 'CONMEBOL', 'br'), t('ESP', 'Espanha', 'UEFA', 'es'), t('ENG', 'Inglaterra', 'UEFA', 'gb-eng'),
+    t('GER', 'Alemanha', 'UEFA', 'de'), t('USA', 'EUA', 'CONCACAF', 'us'), t('JPN', 'Japão', 'AFC', 'jp'),
+    t('FRA', 'França', 'UEFA', 'fr'), t('CAN', 'Canadá', 'CONCACAF', 'ca'),
   ],
   [
-    t('PRK', 'Coreia do Norte', 'AFC', 'kp'), t('DEN', 'Dinamarca', 'UEFA', 'dk'), t('AUS', 'Austrália', 'AFC', 'au'),
-    t('CHN', 'China', 'AFC', 'cn'), t('KOR', 'Coreia do Sul', 'AFC', 'kr'), t('COL', 'Colômbia', 'CONMEBOL', 'co'),
-    tbd('UEF3', 'Uefa 3', 'UEFA'), tbd('CCF2', 'Concacaf 2', 'CONCACAF'),
+    t('NED', 'Holanda', 'UEFA', 'nl'), t('SWE', 'Suécia', 'UEFA', 'se'), t('DEN', 'Dinamarca', 'UEFA', 'dk'),
+    t('PRK', 'Coreia do Norte', 'AFC', 'kp'), t('NOR', 'Noruega', 'UEFA', 'no'), t('ITA', 'Itália', 'UEFA', 'it'),
+    t('AUS', 'Austrália', 'AFC', 'au'), t('ISL', 'Islândia', 'UEFA', 'is'),
   ],
   [
-    t('ARG', 'Argentina', 'CONMEBOL', 'ar'), t('NZL', 'Nova Zelândia', 'OFC', 'nz'), t('PHI', 'Filipinas', 'AFC', 'ph'),
-    tbd('UEF4', 'Uefa 4', 'UEFA'), tbd('UEF5', 'Uefa 5', 'UEFA'), tbd('UEF6', 'Uefa 6', 'UEFA'),
-    tbd('UEF7', 'Uefa 7', 'UEFA'), tbd('CCF3', 'Concacaf 3', 'CONCACAF'),
+    t('IRL', 'Irlanda', 'UEFA', 'ie'), t('CHN', 'China', 'AFC', 'cn'), t('KOR', 'Coreia do Sul', 'AFC', 'kr'),
+    t('COL', 'Colômbia', 'CONMEBOL', 'co'), t('MEX', 'México', 'CONCACAF', 'mx'), t('ARG', 'Argentina', 'CONMEBOL', 'ar'),
+    t('NZL', 'Nova Zelândia', 'OFC', 'nz'), t('JAM', 'Jamaica', 'CONCACAF', 'jm'),
   ],
   [
-    t('MAR', 'Marrocos', 'CAF', 'ma'), t('ALG', 'Argélia', 'CAF', 'dz'), t('CMR', 'Camarões', 'CAF', 'cm'),
-    t('MWI', 'Malawi', 'CAF', 'mw'), tbd('CCF4', 'Concacaf 4', 'CONCACAF'),
-    tbd('REP1', 'Repescagem 1', null), tbd('REP2', 'Repescagem 2', null), tbd('REP3', 'Repescagem 3', null),
+    t('PHI', 'Filipinas', 'AFC', 'ph'), t('CMR', 'Camarões', 'CAF', 'cm'), t('MAR', 'Marrocos', 'CAF', 'ma'),
+    t('ALG', 'Argélia', 'CAF', 'dz'), t('MWI', 'Malawi', 'CAF', 'mw'),
+    // Chaves da repescagem (a confirmar): cabeça de chave × adversária
+    tbd('REP1', 'Áustria/El Salvador', ['UEFA', 'CONCACAF']),
+    tbd('REP2', 'Venezuela/África do Sul', ['CONMEBOL', 'CAF']),
+    tbd('REP3', 'Haiti/Gana', ['CONCACAF', 'CAF']),
   ],
 ];
 
 // Apêndice A: a chave 1 do mata-mata recebe os 1º colocados de A, C, E, G; a chave 2, de B, D, F, H.
 export const halves = [['A', 'C', 'E', 'G'], ['B', 'D', 'F', 'H']];
 
-// Top 4 do ranking (ESTIMADO: Espanha, EUA = CCF1, Alemanha, Inglaterra = UEF1).
+// Top 4 do ranking de 7/12/2026: Espanha, Inglaterra, Alemanha, EUA.
 // Pares: [1º, 2º] e [3º, 4º] ficam em chaves opostas.
-export const topRanked = [['ESP', 'CCF1'], ['GER', 'UEF1']];
+export const topRanked = [['ESP', 'ENG'], ['GER', 'USA']];
 
 // Apêndice B: posição no grupo do time de cada pote (índice = pote 1..4).
 // Ex.: no grupo A, o time do pote 2 é A3 e o do pote 3 é A2.
@@ -70,51 +70,29 @@ export const config = {
   positions,
   constraints: [
     maxPerConfed({ default: 1, limits: { UEFA: 2 } }),
+    // "cada grupo terá pelo menos uma e, no máximo, duas seleções da UEFA"
+    minPer('confed', 'UEFA', { total: pots.flat().filter((t) => t.confed === 'UEFA').length, groupSize: 4 }),
     oppositeHalves(topRanked, halves),
   ],
 };
 
-// Jogos que ainda definem as vagas provisórias (horários locais).
-export const updatedAt = '11/11/2026 (Wikipedia, com dados até 13/10/2026)';
+// Jogos que ainda definem as vagas provisórias.
+export const updatedAt = '10/12/2026 (FIFA, potes de 7/12/2026)';
 export const sources = [
+  { label: 'Potes do sorteio (FIFA)', url: 'https://inside.fifa.com/tournament-organisation/news/pot-allocation-womens-world-cup-brazil-2027-draws-confirmed' },
   { label: 'Procedimentos do Sorteio (FIFA)', url: 'https://digitalhub.fifa.com/asset/94ee0266-0883-4c2e-9550-1adb4f671e4a/Procedimentos-do-Sorteio-da-%E2%80%A6' },
-  { label: 'Repescagem UEFA', url: 'https://en.wikipedia.org/wiki/2027_FIFA_Women%27s_World_Cup_qualification_%E2%80%93_UEFA_play-offs' },
-  { label: 'CONCACAF W Championship', url: 'https://en.wikipedia.org/wiki/2026_CONCACAF_W_Championship' },
   { label: 'Repescagem intercontinental', url: 'https://en.wikipedia.org/wiki/2027_FIFA_Women%27s_World_Cup_qualification_(inter-confederation_play-offs)' },
 ];
 export const openSlots = [
   {
-    slots: ['UEF1', 'UEF2', 'UEF3', 'UEF4', 'UEF5', 'UEF6', 'UEF7'],
-    title: 'Repescagem da UEFA — 2ª fase',
-    when: '26/11 a 5/12/2026 · ida e volta',
-    notes: [
-      '16 seleções, 8 confrontos. Os 7 vencedores mais bem ranqueados vão à Copa; o pior vencedor vai para a repescagem intercontinental.',
-      'Confrontos (a confirmar): Ucrânia × Inglaterra, Finlândia × Itália, Portugal × Islândia, País de Gales × Noruega, Suíça × Áustria, Escócia × Suécia, Polônia × Irlanda, Eslovênia × Holanda.',
-      '1ª fase (9 e 13/10) já jogada: avançaram Suécia, Noruega, Inglaterra, Islândia, Irlanda, Áustria, Holanda, Itália, País de Gales, Eslovênia, Ucrânia, Suíça, Polônia, Escócia, Portugal e Finlândia.',
-    ],
-  },
-  {
-    slots: ['CCF1', 'CCF2', 'CCF3', 'CCF4'],
-    title: 'CONCACAF W Championship',
-    when: '27/11 a 5/12/2026 · Mansfield e Houston (EUA)',
-    notes: [
-      'Os 4 vencedores das quartas vão à Copa. Os perdedores jogam o play-in (2/12) por 2 vagas na repescagem intercontinental.',
-      '27/11 — Jamaica × Costa Rica (16h) · EUA × El Salvador (19h30)',
-      '28/11 — Canadá × Panamá (12h) · México × Haiti (15h30)',
-      'Semifinais em 1/12; 3º lugar e final em 5/12 (Houston) — não mudam quem vai à Copa.',
-    ],
-  },
-  {
     slots: ['REP1', 'REP2', 'REP3'],
-    title: 'Repescagem intercontinental',
-    when: 'Fase 1: 28/11 a 5/12/2026 em Salé (Marrocos) · Fase final: 23/2 a 6/3/2027',
+    title: 'Repescagem intercontinental — fase final',
+    when: '23/2 a 6/3/2027 · jogo único · local a confirmar',
     notes: [
-      'Fase 1: Taipé Chinesa e Uzbequistão (AFC), África do Sul e Gana (CAF), Papua-Nova Guiné (OFC), Equador (CONMEBOL). 3 jogos cada; as 2 melhores avançam.',
-      '28/11 — Taipé Chinesa × África do Sul · Uzbequistão × Papua-Nova Guiné · Gana × Equador',
-      '1/12 — Papua-Nova Guiné × Taipé Chinesa · Uzbequistão × Gana · África do Sul × Equador',
-      '5/12 — Taipé Chinesa × Equador · Papua-Nova Guiné × Gana · África do Sul × Uzbequistão',
-      'Fase final (23/2 a 6/3/2027): as 2 da fase 1 + Venezuela + 2 da CONCACAF + 1 da UEFA, em 3 chaves de jogo único (cabeça de chave × seleção, sempre de confederações diferentes). Os 3 vencedores vão à Copa (pote 4).',
-      'No sorteio, cada vaga REP conta para as duas confederações da sua chave.',
+      'Cabeças de chave: Áustria (UEFA), Venezuela (CONMEBOL) e Haiti (CONCACAF). Adversárias: África do Sul e Gana (CAF, vindas da fase 1 em Salé) e El Salvador (CONCACAF).',
+      'Chaves (a confirmar — sorteio em 10/12/2026): 1) Áustria × El Salvador · 2) Venezuela × África do Sul · 3) Haiti × Gana.',
+      'Os 3 vencedores vão ao pote 4. No sorteio, cada vaga conta para as duas confederações da sua chave.',
+      'Se a Áustria passar, a UEFA terá 12 seleções na Copa.',
     ],
   },
 ];

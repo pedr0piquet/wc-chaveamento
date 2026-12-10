@@ -32,6 +32,31 @@ export function maxPer(attr, { default: def = 1, limits = {} } = {}) {
 export const maxPerConfed = (opts = { default: 1, limits: { UEFA: 2 } }) =>
   maxPer('confed', opts);
 
+/**
+ * Todo grupo termina com pelo menos um time com `attr === value`.
+ * Ex.: minPer('confed', 'UEFA', { total: 11, groupSize: 4 }) — regra FIFA 2027.
+ * Só conta quem tem exatamente esse valor (uma vaga de repescagem
+ * ['UEFA', 'CONCACAF'] pode não ser europeia, então não garante o mínimo).
+ * @param {number} total     Quantos times com esse valor existem no sorteio.
+ * @param {number} groupSize Tamanho final de cada grupo.
+ */
+export function minPer(attr, value, { total, groupSize }) {
+  const is = (t) => t[attr] === value;
+  const has = (g) => g.teams.some(is);
+  const fn = (team, group, groups = []) => {
+    if (has(group)) {
+      if (!is(team)) return true;
+      // Mais um aqui: os que sobram ainda cobrem os grupos que não têm nenhum?
+      const placed = groups.reduce((n, g) => n + g.teams.filter(is).length, 0);
+      return total - placed - 1 >= groups.filter((g) => !has(g)).length;
+    }
+    // Grupo ainda sem nenhum: a última vaga fica reservada para um deles
+    return is(team) || group.teams.length < groupSize - 1;
+  };
+  fn.label = `minPer(${value})`;
+  return fn;
+}
+
 /** Times (por id) que não podem cair no mesmo grupo. Ex.: keepApart(['RUS', 'UKR']) */
 export function keepApart(ids) {
   const set = new Set(ids);

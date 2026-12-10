@@ -131,6 +131,7 @@ function describe(s) {
 function reasonText({ reason, rule }, team) {
   if (reason === 'deadlock') return 'travaria o resto do sorteio';
   if (rule === 'maxPer(confed)') return `limite de ${confed(team)}`;
+  if (rule === 'minPer(UEFA)') return 'todo grupo precisa de pelo menos uma seleção da UEFA';
   if (rule === 'oppositeHalves') return 'top 4 do ranking: tem que ficar na outra chave do mata-mata';
   return rule;
 }

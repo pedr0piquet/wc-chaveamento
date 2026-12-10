@@ -14,9 +14,9 @@
   <div class="row">
     <h1>Chaveamento</h1>
     <div class="bar tabs">
-      <button data-tab="copa" aria-pressed="true">Copa (grupos + mata-mata)</button>
-      <button data-tab="simples" aria-pressed="false">Chave simples (lista de nomes)</button>
-            <button class="toggle" id="optThird" aria-pressed="true" title="Mostrar a disputa de 3º lugar no mata-mata">🥉 3º lugar</button>
+      <button data-tab="copa" aria-pressed="true">Copa<span class="long"> (grupos + mata-mata)</span></button>
+      <button data-tab="simples" aria-pressed="false">Chave simples<span class="long"> (lista de nomes)</span></button>
+            <button class="toggle" id="optThird" aria-pressed="true" title="Mostrar a disputa de 3º lugar no mata-mata" aria-label="Disputa de 3º lugar">🥉<span class="long"> 3º lugar</span></button>
     </div>
     <div class="row options">
       <button class="theme-toggle" id="btnTheme" aria-label="Alternar tema claro/escuro">🌙</button>
@@ -25,12 +25,12 @@
 
   <div data-panel="copa">
     <div class="bar">
-      <label>Seed <input id="seed" placeholder="vazio = aleatório" size="16"></label>
-      <button class="pri" id="btnDraw">Novo sorteio</button>
-      <button id="btnNext" disabled>Próximo time ▶</button>
-      <button id="btnPot" disabled>Completar pote ▶▶</button>
-      <button id="btnAll" disabled>Até o fim ⏭</button>
-      <button id="btnKO" disabled title="Escolhe ao acaso o 1º e o 2º dos grupos que ainda estão em aberto">Completar classificação 🎲</button>
+      <label><span class="long">Seed </span><input id="seed" placeholder="seed (opcional)" size="16" aria-label="Seed do sorteio"></label>
+      <button class="pri" id="btnDraw"><span class="long">Novo sorteio</span><span class="short">Sortear</span></button>
+      <button id="btnNext" disabled>Próximo<span class="long"> time</span> ▶</button>
+      <button id="btnPot" disabled><span class="long">Completar pote</span><span class="short">Pote</span> ▶▶</button>
+      <button id="btnAll" disabled><span class="long">Até o fim</span><span class="short">Fim</span> ⏭</button>
+      <button id="btnKO" disabled title="Escolhe ao acaso o 1º e o 2º dos grupos que ainda estão em aberto"><span class="long">Completar classificação</span><span class="short">Classificação</span> 🎲</button>
     </div>
     <div class="step" id="step"></div>
   </div>
@@ -50,9 +50,11 @@
     <div class="groups" id="groups"></div>
     <details class="history"><summary>Histórico do sorteio</summary><ol id="history"></ol></details>
 
-    <h2>Obs: vagas em aberto</h2>
-    <div class="obs" id="obs"></div>
-    <div class="src mut" id="obsSrc"></div>
+    <details class="fold" open>
+      <summary><h2>Obs: vagas em aberto</h2></summary>
+      <div class="obs" id="obs"></div>
+      <div class="src mut" id="obsSrc"></div>
+    </details>
   </section>
 
   <section data-panel="simples" hidden>
@@ -71,9 +73,9 @@
 </main>
 
 <footer>
-  <p><b>Site não oficial.</b> Simulador feito por fãs, sem qualquer vínculo com a FIFA, confederações ou organizadores
+  <p><b>Site não oficial.</b> Simulador feito por um fã de futebol, sem qualquer vínculo com a FIFA, confederações ou organizadores
     da Copa do Mundo Feminina 2027. Os sorteios aqui são simulações e não representam o sorteio oficial.</p>
-  <p>Potes estimados e vagas provisórias (UEF1, CCF1, REP1...) até a definição oficial. Datas e confrontos vêm de fontes
+  <p>Potes conforme divulgados pela FIFA em 7/12/2026; as 3 vagas da repescagem (pote 4) só serão definidas em fev/mar de 2027. Datas e confrontos vêm de fontes
     públicas e podem estar desatualizados — confira sempre nos canais oficiais. <a href="https://www.fifa.com/pt/tournaments/womens/womensworldcup/brazil-2027/qualifiers">Mais informações aqui</a></p>
 </footer>
 </body>

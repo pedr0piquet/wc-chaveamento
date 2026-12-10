@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  drawGroups, drawPairs, maxPer, keepApart, oppositeHalves,
+  drawGroups, drawPairs, maxPer, minPer, keepApart, oppositeHalves,
   seedOrder, seededPairs, pairsFromGroups, createBracket, setWinner, champion, podium, carryResults,
   wwc2027,
 } from '../src/index.js';
@@ -26,6 +26,7 @@ test('Copa 2027: 300 sorteios respeitam todas as regras da FIFA', () => {
       for (const [confed, n] of Object.entries(count)) {
         assert.ok(n <= (confed === 'UEFA' ? 2 : 1), `${g.name}: ${n}x ${confed} (seed ${seed})`);
       }
+      assert.ok(g.teams.some((t) => t.confed === 'UEFA'), `${g.name} sem UEFA (seed ${seed})`);
       for (const t of g.teams) groupOf[t.id] = g.name;
     }
     // 1º x 2º e 3º x 4º do ranking em chaves opostas
@@ -42,6 +43,17 @@ test('maxPer com lista: vaga de repescagem conta para as duas confederações', 
   assert.equal(rule({ id: 'REP2', confed: ['AFC', 'CAF'] }, group), true);
   const withRep = { name: 'B', teams: [{ id: 'REP1', confed: ['CONCACAF', 'UEFA'] }] };
   assert.equal(rule({ id: 'MEX', confed: 'CONCACAF' }, withRep), false);
+});
+
+test('minPer reserva vaga para o mínimo por grupo', () => {
+  const rule = minPer('confed', 'UEFA', { total: 2, groupSize: 2 });
+  const A = { name: 'A', teams: [{ id: 'ESP', confed: 'UEFA' }] };
+  const B = { name: 'B', teams: [{ id: 'JPN', confed: 'AFC' }] };
+  const groups = [A, B];
+  assert.equal(rule({ id: 'ENG', confed: 'UEFA' }, A, groups), false, '2ª UEFA em A deixaria B sem');
+  assert.equal(rule({ id: 'ENG', confed: 'UEFA' }, B, groups), true);
+  assert.equal(rule({ id: 'USA', confed: 'CONCACAF' }, B, groups), false, 'última vaga de B é da UEFA');
+  assert.equal(rule({ id: 'REP', confed: ['UEFA', 'CONCACAF'] }, B, groups), false, 'repescagem não garante UEFA');
 });
 
 test('oppositeHalves olha os outros grupos', () => {
@@ -78,10 +90,11 @@ test('restrição impossível gera erro claro', () => {
   );
 });
 
-test('Copa 2027: 32 seleções, 18 classificadas + 14 vagas provisórias', () => {
+test('Copa 2027: 32 seleções, 29 classificadas + 3 vagas da repescagem', () => {
   const all = wwc2027.pots.flat();
   assert.equal(all.length, 32);
-  assert.equal(all.filter((t) => t.placeholder).length, 14);
+  assert.equal(all.filter((t) => t.placeholder).length, 3);
+  assert.equal(all.filter((t) => t.confed === 'UEFA').length, 11);
   // Toda vaga provisória tem uma observação sobre os jogos que a definem
   const comObs = wwc2027.openSlots.flatMap((o) => o.slots).sort();
   assert.deepEqual(comObs, all.filter((t) => t.placeholder).map((t) => t.id).sort());

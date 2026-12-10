@@ -5,10 +5,10 @@ Motor de sorteio de grupos com restrições + chaves eliminatórias. JS puro (ES
 ```
 src/
   rng.js            gerador com seed (sorteio reproduzível)
-  constraints.js    restrições plugáveis: maxPer, maxPerConfed, keepApart, oppositeHalves, all
+  constraints.js    restrições plugáveis: maxPer, maxPerConfed, minPer, keepApart, oppositeHalves, all
   groupDraw.js      drawGroups (potes → grupos) e drawPairs (sorteio de confrontos)
   knockout.js       createBracket (com 3º lugar opcional), setWinner, champion, podium, seededPairs, pairsFromGroups
-  presets/wwc2027.js  Copa Feminina 2027 (18 classificadas + vagas provisórias UEF1, CCF1, REP1...)
+  presets/wwc2027.js  Copa Feminina 2027 (potes oficiais de 7/12/2026 + 3 vagas da repescagem)
 test/               node --test
 index.html          página (HTML)
 style.css           estilos da página

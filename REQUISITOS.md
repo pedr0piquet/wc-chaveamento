@@ -28,6 +28,7 @@ Biblioteca JavaScript para (a) sortear grupos a partir de potes respeitando rest
 | RF-15 | Restrições recebem também todos os grupos (`(team, group, groups)`), para regras entre grupos. | ✅ |
 | RF-16 | `maxPer` aceita lista de valores (vaga de repescagem com 2 confederações conta para as duas). | ✅ |
 | RF-17 | `oppositeHalves(pares, metades)`: 1º×2º e 3º×4º do ranking em chaves opostas do mata-mata. | ✅ |
+| RF-18 | `minPer(attr, valor, { total, groupSize })`: todo grupo termina com pelo menos um (FIFA 2027: mín. 1 UEFA por grupo). | ✅ |
 
 ### 2.3 Sorteio de grupos (`drawGroups`)
 
@@ -37,7 +38,7 @@ Biblioteca JavaScript para (a) sortear grupos a partir de potes respeitando rest
 | RF-21 | Cada grupo recebe exatamente um time de cada pote. Posição no grupo configurável por grupo/pote (`positions`, Apêndice B da FIFA); padrão = número do pote. | ✅ |
 | RF-22 | Times pré-fixados (`fixed: { BRA: 'A' }`) são alocados antes do sorteio (anfitrião em A1). | ✅ |
 | RF-23 | Sorteio pote a pote, ordem aleatória dentro do pote; cada time vai para o **primeiro** grupo (A, B, C...) válido — estilo FIFA. | ✅ |
-| RF-24 | Um grupo só é válido se, além de respeitar as restrições, o restante do sorteio ainda tiver solução (backtracking com heurística MRV). O sorteio nunca trava no último pote. | ✅ (300 seeds) |
+| RF-24 | Um grupo só é válido se o restante do sorteio ainda tiver solução (backtracking com MRV, emparelhamento perfeito por pote e memória de estados sem solução). O sorteio nunca trava no último pote e leva milissegundos. | ✅ |
 | RF-25 | Se não houver solução, erro claro ("Sorteio impossível... travou em X"). | ✅ |
 | RF-26 | Validações de entrada: time repetido, pote com tamanho errado, time fixo fora dos potes, time fixo que viola restrição. | 🟡 |
 | RF-27 | Nomes de grupo customizáveis (`groupNames`); padrão A, B, C... | 🟡 |
@@ -73,10 +74,9 @@ Biblioteca JavaScript para (a) sortear grupos a partir de potes respeitando rest
 |---|---|---|
 | RF-50 | 32 seleções, 4 potes, 8 grupos de 4; Brasil fixo em A1; regras do documento "Procedimentos do Sorteio" da FIFA (6/11/2026): confederação, posições do Apêndice B, top 4 em chaves opostas. | ✅ |
 | RF-51 | Tabela de oitavas do Apêndice A (J49 1A×2B ... J56 1H×2G), bronze J63, final J64. | ✅ |
-| RF-52 | Seleções reais já classificadas (18 até 13/10/2026); vagas abertas com siglas provisórias: UEF1–7 (repescagem UEFA), CCF1–4 (CONCACAF), REP1–3 (repescagem intercontinental, sem confederação). | ✅ |
-| RF-52b | Trocar as siglas pelas seleções conforme se classificarem (UEFA e CONCACAF até 5/12/2026; repescagem em fev/2027). | ⬜ |
-| RF-52c | Montar os potes pelo ranking FIFA de 7/12/2026 (hoje a divisão é estimada). | ⬜ |
-| RF-53 | Confirmar o top 4 do ranking de 7/12/2026 (`topRanked`, hoje estimado) e as confederações de cada chave da repescagem (REP1–3). | ⬜ |
+| RF-52 | Potes oficiais (FIFA, 7/12/2026, ranking de 7/12/2026): 29 classificadas + 3 vagas da repescagem (REP1–3, cada uma com as 2 confederações da sua chave). | ✅ |
+| RF-52b | Trocar REP1–3 pelas vencedoras da repescagem (23/2 a 6/3/2027). | ⬜ |
+| RF-53 | Confirmar em fonte oficial o top 4 do ranking (`topRanked`: Espanha, Inglaterra, Alemanha, EUA) e os confrontos das chaves da repescagem (Áustria×El Salvador, Venezuela×África do Sul, Haiti×Gana). | ⬜ |
 
 ### 2.7 Página de demonstração (`index.html`)
 

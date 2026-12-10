@@ -56,6 +56,10 @@
   box-sizing: border-box;
 }
 
+.short {
+  display: none;
+}
+
 [hidden] {
   display: none !important;
 }
@@ -386,6 +390,36 @@ textarea {
   margin: 3px 0;
 }
 
+/* Seção que abre/fecha com título de seção (ex.: Obs) */
+.fold > summary {
+  list-style: none;
+  cursor: pointer;
+  text-align: center;
+}
+
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold > summary h2 {
+  display: inline-block;
+}
+
+.fold > summary h2::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 6px;
+  transition: transform 0.15s;
+}
+
+.fold[open] > summary h2::before {
+  transform: rotate(90deg);
+}
+
+.fold > summary:hover h2 {
+  color: var(--txt);
+}
+
 .src {
   margin-top: 12px;
   font-size: 12px;
@@ -502,17 +536,59 @@ footer p {
     grid-template-columns: 1fr;
   }
 
-  .top .bar {
+  /* Cabeçalho compacto: rótulos curtos e botões quebrando linha (nada escondido) */
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  .top {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .top .row {
     flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 2px;
+    gap: 8px;
   }
 
-  .top .bar > * {
-    flex: none;
+  .top h1 {
+    font-size: 16px;
   }
 
-  .top .step {
+  .top .options {
+    margin-left: auto;
+  }
+
+  .top .bar {
+    gap: 6px;
+  }
+
+  .top button,
+  .top input {
+    padding: 6px 10px;
     font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .top .tabs {
+    flex-wrap: nowrap;
+  }
+
+  #seed {
+    width: 8.5em;
+  }
+
+  /* Passo atual em no máximo 2 linhas para o cabeçalho não crescer */
+  .top .step {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    padding: 6px 10px;
+    font-size: 12px;
   }
 }

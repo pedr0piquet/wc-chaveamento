@@ -46,6 +46,9 @@ export function drawGroups({
   const canPlace = (item, group) => !rejectReason(item, group, constraints, groups);
   const positionOf = (item, group) => positions?.[group.name]?.[item.pot] ?? item.pot + 1;
 
+  // Estados (composição dos grupos) já provados sem solução neste sorteio
+  const failed = new Set();
+
   // Todos os times "a sortear", com o índice do pote
   let pending = pots.flatMap((pot, p) => pot.map((team) => ({ team, pot: p })));
   const log = [];
@@ -74,7 +77,7 @@ export function drawGroups({
           return false;
         }
         place(g, item);
-        const ok = solvable(pending, groups, canPlace);
+        const ok = solvable(pending, groups, canPlace, failed);
         unplace(g, item);
         if (!ok) skipped.push({ group: g.name, reason: 'deadlock' });
         return ok;
@@ -130,30 +133,65 @@ function stripMeta({ pot, position, ...team }) {
   return team;
 }
 
-/** Backtracking: existe alguma forma de alocar `remaining`? (heurística MRV) */
-function solvable(remaining, groups, canPlace) {
+/**
+ * Backtracking: existe alguma forma de alocar `remaining`?
+ * - MRV: ramifica primeiro o time com menos grupos possíveis.
+ * - Emparelhamento por pote: cada pote precisa conseguir preencher todos os
+ *   grupos que ainda não têm time dele. Isso pega cedo becos do tipo
+ *   "3 times para 2 grupos", que sem esse teste só estouram lá no fundo
+ *   da busca e deixam o sorteio exponencialmente lento.
+ * - `failed`: estados já provados sem solução não são explorados de novo
+ *   (as restrições só dependem da composição dos grupos).
+ */
+function solvable(remaining, groups, canPlace, failed) {
   if (remaining.length === 0) return true;
+  const key = groups.map((g) => g.teams.map((t) => t.id).sort().join(',')).join('|');
+  if (failed.has(key)) return false;
+  const fail = () => (failed.add(key), false);
 
-  let best = null;
-  let bestOpts = null;
+  const options = new Map();
   for (const item of remaining) {
     const opts = groups.filter((g) => canPlace(item, g));
-    if (opts.length === 0) return false;
-    if (!best || opts.length < bestOpts.length) {
-      best = item;
-      bestOpts = opts;
-      if (opts.length === 1) break;
-    }
+    if (opts.length === 0) return fail();
+    options.set(item, opts);
+  }
+
+  const byPot = new Map();
+  for (const item of remaining) byPot.set(item.pot, [...(byPot.get(item.pot) ?? []), item]);
+  for (const items of byPot.values()) {
+    if (!perfectMatching(items, options)) return fail();
+  }
+
+  let best = remaining[0];
+  for (const item of remaining) {
+    if (options.get(item).length < options.get(best).length) best = item;
   }
 
   const rest = remaining.filter((x) => x !== best);
-  for (const g of bestOpts) {
+  for (const g of options.get(best)) {
     place(g, best);
-    const ok = solvable(rest, groups, canPlace);
+    const ok = solvable(rest, groups, canPlace, failed);
     unplace(g, best);
     if (ok) return true;
   }
-  return false;
+  return fail();
+}
+
+/** Todos os `items` cabem em grupos diferentes? (caminhos aumentantes de Kuhn) */
+function perfectMatching(items, options) {
+  const owner = new Map(); // grupo -> item
+  const tryItem = (item, seen) => {
+    for (const g of options.get(item)) {
+      if (seen.has(g)) continue;
+      seen.add(g);
+      if (!owner.has(g) || tryItem(owner.get(g), seen)) {
+        owner.set(g, item);
+        return true;
+      }
+    }
+    return false;
+  };
+  return items.every((item) => tryItem(item, new Set()));
 }
 
 function validate(pots, groupCount, fixed) {

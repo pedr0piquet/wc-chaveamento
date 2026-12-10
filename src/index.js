@@ -1,5 +1,5 @@
 export { createRng, shuffle } from './rng.js';
-export { maxPer, maxPerConfed, keepApart, oppositeHalves, all } from './constraints.js';
+export { maxPer, maxPerConfed, minPer, keepApart, oppositeHalves, all } from './constraints.js';
 export { drawGroups, drawPairs } from './groupDraw.js';
 export {
   seedOrder,
