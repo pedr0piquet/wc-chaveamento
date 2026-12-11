@@ -27,6 +27,7 @@
 
 - 🎲 **Sortear os grupos passo a passo**, time por time, pote inteiro ou tudo de uma vez, com a explicação de cada decisão: *"Pote 2: Dinamarca → Grupo C (C2) — pulou B (limite de UEFA)"*.
 - 📋 **Seguir as regras oficiais da FIFA para 2027**: confederações, posições nos grupos e cabeças de chave em lados opostos do mata-mata.
+- 📺 **Carregar o sorteio oficial** (11/12/2026) com um clique e simular só a classificação e o mata-mata.
 - 🔁 **Repetir um sorteio** usando a mesma *seed*.
 - 🥇 **Escolher 1º e 2º de cada grupo** clicando nos times; o mata-mata se monta na hora.
 - ⚔️ **Jogar o mata-mata** clicando nos vencedores, com disputa de 3º lugar opcional e pódio no final.
@@ -72,7 +73,9 @@ O preset [`src/presets/wwc2027.js`](src/presets/wwc2027.js) segue o documento *P
 | **Oitavas** | Apêndice A: 1A×2B, 1C×2D, 1E×2F, 1G×2H / 1B×2A, 1D×2C, 1F×2E, 1H×2G |
 
 > [!NOTE]
-> As 3 vagas da repescagem (**REP1–REP3**) só serão definidas entre 23/2 e 6/3/2027. Quando sair o resultado, basta trocar cada `tbd(...)` no preset pela seleção vencedora.
+> As 3 vagas da repescagem (**REP1–REP3**: Áustria/El Salvador no grupo A, Venezuela/África do Sul no D, Haiti/Gana no E) só serão definidas entre 23/2 e 6/3/2027. Quando sair o resultado, basta trocar cada `tbd(...)` no preset pela seleção vencedora.
+>
+> O resultado do sorteio oficial fica em `officialDraw` no preset, e um teste confirma que ele respeita todas as regras do motor.
 
 ### Como o sorteio nunca trava
 
@@ -147,6 +150,7 @@ drawPairs({ home: primeiros, away: segundos, constraints: [maxPer('group'), maxP
 |---|---|
 | `drawGroups({ pots, groupCount, constraints?, fixed?, groupNames?, positions?, rng? })` | Sorteio de potes → grupos. Retorna `{ groups, log }` |
 | `drawPairs({ home, away, constraints?, rng? })` | Sorteio de confrontos `[[a, b], ...]` |
+| `groupsFromResult(pots, { A: [ids...], ... })` | Monta `{ groups, log }` a partir de um resultado conhecido (ex.: o sorteio oficial) |
 | `createRng(seed)` / `shuffle(arr, rng)` | Gerador com seed (mulberry32) e embaralhamento |
 
 **Restrições**
@@ -155,7 +159,7 @@ drawPairs({ home: primeiros, away: segundos, constraints: [maxPer('group'), maxP
 |---|---|
 | `maxPer(attr, { default, limits })` | No máximo N por grupo com o mesmo valor. Aceita lista: `confed: ['UEFA', 'CONCACAF']` |
 | `maxPerConfed(opts)` | Atalho para `maxPer('confed', ...)` |
-| `minPer(attr, value, { total, groupSize })` | Todo grupo termina com pelo menos um |
+| `minPer(attr, value, { total, groupSize })` | Todo grupo termina com pelo menos um (vaga com lista que inclui o valor também conta) |
 | `keepApart(ids)` | Esses times nunca no mesmo grupo |
 | `oppositeHalves(pairs, halves)` | Cada par em metades opostas do mata-mata |
 | `all(...constraints)` | Combina várias restrições |

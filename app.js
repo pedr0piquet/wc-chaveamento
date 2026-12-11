@@ -1,5 +1,5 @@
 import {
-  drawGroups, createRng, shuffle, seededPairs, pairsFromGroups,
+  drawGroups, groupsFromResult, createRng, shuffle, seededPairs, pairsFromGroups,
   createBracket, setWinner, podium, carryResults, wwc2027,
 } from './src/index.js';
 
@@ -26,6 +26,7 @@ const GROUP_NAMES = [...'ABCDEFGH'.slice(0, wwc2027.config.groupCount)];
 let draw = null;  // { groups, log }
 let step = 0;     // quantos passos do log já foram revelados
 let picks = {};   // classificação escolhida: { A: [id do 1º, id do 2º], ... } (null = em aberto)
+let official = false; // true = grupos do sorteio oficial carregados (não é simulação)
 
 const isFinished = () => draw && step === draw.log.length;
 
@@ -44,18 +45,41 @@ const flag = (t) => {
 const teamName = (t) => `${flag(t)}${t.placeholder ? `<i>${t.name}</i>` : t.name}`;
 const confed = (t) => (t.confed == null ? 'a definir' : [].concat(t.confed).join('/'));
 
+/** Troca o sorteio em uso (null = tela vazia); zera classificação e mata-mata. */
+function loadDraw(next, { finished = false, isOfficial = false } = {}) {
+  draw = next;
+  step = next && finished ? next.log.length : 0;
+  picks = {};
+  copaBracket = null;
+  official = isOfficial;
+  $('btnOfficial').setAttribute('aria-pressed', isOfficial);
+  if (tab === 'copa') { bracket = null; renderBracket(); }
+  renderDraw();
+  if (next && finished) rebuildCopaBracket();
+}
+
 $('btnDraw').onclick = () => {
   $('err').textContent = '';
   const seed = $('seed').value.trim() || Math.random().toString(36).slice(2, 8);
   try {
-    draw = drawGroups({ pots: wwc2027.pots, ...wwc2027.config, rng: seed });
-    step = 0;
-    picks = {};
-    copaBracket = null;
-    if (tab === 'copa') { bracket = null; renderBracket(); }
+    loadDraw(drawGroups({ pots: wwc2027.pots, ...wwc2027.config, rng: seed }));
     $('seedInfo').textContent = `seed: ${seed} (use de novo para repetir o mesmo sorteio)`;
-    renderDraw();
   } catch (e) { $('err').textContent = e.message; }
+};
+
+// Sorteio oficial: carrega os grupos reais já completos, para simular só a classificação
+// e o mata-mata. Clicar de novo volta para a tela vazia.
+$('btnOfficial').onclick = () => {
+  $('err').textContent = '';
+  if (official) {
+    loadDraw(null);
+    $('seedInfo').textContent = '';
+    return;
+  }
+  const { date, source, groups } = wwc2027.officialDraw;
+  loadDraw(groupsFromResult(wwc2027.pots, groups), { finished: true, isOfficial: true });
+  $('seedInfo').innerHTML = `Grupos do sorteio oficial de ${date} · fonte: `
+    + `<a href="${source.url}" target="_blank" rel="noopener">${source.label}</a>`;
 };
 
 $('btnNext').onclick = () => advance(step + 1);
@@ -108,6 +132,7 @@ function renderDraw() {
     </div>`).join('');
 
   $('step').innerHTML = !draw ? ''
+    : finished && official ? `<b>Sorteio oficial (${wwc2027.officialDraw.date})</b> · clique nos times de cada grupo para escolher o 1º e o 2º colocados.`
     : finished ? `<b>Sorteio concluído</b> · clique nos times de cada grupo para escolher o 1º e o 2º colocados.`
     : current ? `<b>Passo ${step}/${draw.log.length}</b> · ${describe(current)}`
     : `Sorteio pronto. Clique em <b>Próximo time</b> para começar.`;

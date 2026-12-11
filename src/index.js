@@ -1,6 +1,6 @@
 export { createRng, shuffle } from './rng.js';
 export { maxPer, maxPerConfed, minPer, keepApart, oppositeHalves, all } from './constraints.js';
-export { drawGroups, drawPairs } from './groupDraw.js';
+export { drawGroups, drawPairs, groupsFromResult } from './groupDraw.js';
 export {
   seedOrder,
   seededPairs,

@@ -96,6 +96,29 @@ export function drawGroups({
 }
 
 /**
+ * Monta o mesmo formato de drawGroups a partir de um resultado conhecido
+ * (ex.: o sorteio oficial), para usar a mesma tela e o mesmo mata-mata.
+ * @param {Team[][]} pots
+ * @param {Object<string,string[]>} result { A: [id A1, id A2, ...], ... }
+ * @returns {{ groups: Group[], log: DrawStep[] }}  log em ordem de pote e grupo
+ */
+export function groupsFromResult(pots, result) {
+  const potOf = new Map(pots.flatMap((pot, p) => pot.map((team) => [team.id, { team, pot: p }])));
+  const groups = Object.entries(result).map(([name, ids]) => ({
+    name,
+    teams: ids.map((id, i) => {
+      const found = potOf.get(id);
+      if (!found) throw new Error(`Time do resultado não está nos potes: ${id}`);
+      return { ...found.team, pot: found.pot, position: i + 1 };
+    }),
+  }));
+  const log = groups
+    .flatMap((g) => g.teams.map((t) => ({ team: pots[t.pot].find((x) => x.id === t.id), pot: t.pot, group: g.name, position: t.position, skipped: [] })))
+    .sort((a, b) => a.pot - b.pot || a.group.localeCompare(b.group));
+  return { groups, log };
+}
+
+/**
  * Sorteio de confrontos (ex.: oitavas da Libertadores: 1º colocados x 2º colocados,
  * sem repetir grupo nem país). É um sorteio de "grupos de 2" com 2 potes.
  * Retorna [[a, b], ...] na ordem do sorteio.

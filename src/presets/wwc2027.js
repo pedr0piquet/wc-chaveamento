@@ -71,9 +71,30 @@ export const config = {
   constraints: [
     maxPerConfed({ default: 1, limits: { UEFA: 2 } }),
     // "cada grupo terá pelo menos uma e, no máximo, duas seleções da UEFA"
-    minPer('confed', 'UEFA', { total: pots.flat().filter((t) => t.confed === 'UEFA').length, groupSize: 4 }),
+    // (a vaga Áustria/El Salvador conta como UEFA, como no sorteio oficial)
+    minPer('confed', 'UEFA', {
+      total: pots.flat().filter((t) => [].concat(t.confed).includes('UEFA')).length,
+      groupSize: 4,
+    }),
     oppositeHalves(topRanked, halves),
   ],
+};
+
+// Resultado do sorteio oficial (11/12/2026, MAM, Rio de Janeiro), em ordem de posição (A1..A4).
+// Fonte: ESPN Brasil. A ordem bate com o Apêndice B em todos os grupos.
+export const officialDraw = {
+  date: '11/12/2026',
+  source: { label: 'ESPN Brasil', url: 'https://www.espn.com.br/futebol/copa-do-mundo/artigo/_/id/17628392/copa-do-mundo-feminina-2027-veja-todos-os-grupos' },
+  groups: {
+    A: ['BRA', 'NZL', 'PRK', 'REP1'],
+    B: ['ENG', 'MAR', 'COL', 'DEN'],
+    C: ['ESP', 'AUS', 'MWI', 'ARG'],
+    D: ['CAN', 'CHN', 'ITA', 'REP2'],
+    E: ['GER', 'REP3', 'KOR', 'NOR'],
+    F: ['FRA', 'ISL', 'CMR', 'JAM'],
+    G: ['JPN', 'MEX', 'NED', 'ALG'],
+    H: ['USA', 'PHI', 'IRL', 'SWE'],
+  },
 };
 
 // Jogos que ainda definem as vagas provisórias.

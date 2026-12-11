@@ -28,7 +28,7 @@ Biblioteca JavaScript para (a) sortear grupos a partir de potes respeitando rest
 | RF-15 | Restrições recebem também todos os grupos (`(team, group, groups)`), para regras entre grupos. | ✅ |
 | RF-16 | `maxPer` aceita lista de valores (vaga de repescagem com 2 confederações conta para as duas). | ✅ |
 | RF-17 | `oppositeHalves(pares, metades)`: 1º×2º e 3º×4º do ranking em chaves opostas do mata-mata. | ✅ |
-| RF-18 | `minPer(attr, valor, { total, groupSize })`: todo grupo termina com pelo menos um (FIFA 2027: mín. 1 UEFA por grupo). | ✅ |
+| RF-18 | `minPer(attr, valor, { total, groupSize })`: todo grupo termina com pelo menos um; vaga de repescagem cuja lista inclui o valor conta (como a FIFA fez no grupo A de 2027). | ✅ |
 
 ### 2.3 Sorteio de grupos (`drawGroups`)
 
@@ -76,7 +76,7 @@ Biblioteca JavaScript para (a) sortear grupos a partir de potes respeitando rest
 | RF-51 | Tabela de oitavas do Apêndice A (J49 1A×2B ... J56 1H×2G), bronze J63, final J64. | ✅ |
 | RF-52 | Potes oficiais (FIFA, 7/12/2026, ranking de 7/12/2026): 29 classificadas + 3 vagas da repescagem (REP1–3, cada uma com as 2 confederações da sua chave). | ✅ |
 | RF-52b | Trocar REP1–3 pelas vencedoras da repescagem (23/2 a 6/3/2027). | ⬜ |
-| RF-53 | Confirmar em fonte oficial o top 4 do ranking (`topRanked`: Espanha, Inglaterra, Alemanha, EUA) e os confrontos das chaves da repescagem (Áustria×El Salvador, Venezuela×África do Sul, Haiti×Gana). | ⬜ |
+| RF-53 | Top 4 e chaves da repescagem confirmados pelo resultado do sorteio oficial (Espanha×Inglaterra e Alemanha×EUA em chaves opostas; Áustria/El Salvador em A, Venezuela/África do Sul em D, Haiti/Gana em E). | ✅ |
 
 ### 2.7 Página de demonstração (`index.html`)
 
@@ -99,6 +99,7 @@ Biblioteca JavaScript para (a) sortear grupos a partir de potes respeitando rest
 | RF-71 | Botão "3º lugar" no cabeçalho (ligado por padrão) mostra/esconde a disputa de 3º lugar e o bronze no pódio. | 🟡 |
 | RF-70 | Bandeira ao lado do nome de cada seleção (flag-icons, SVG — emoji de bandeira não funciona no Windows); vaga provisória mostra o globo do continente da confederação (🌍 UEFA/CAF, 🌎 CONCACAF/CONMEBOL, 🌏 AFC/OFC) ou 🗺️ se indefinida. | 🟡 |
 | RF-72 | Ao fim do sorteio nenhum time fica destacado e o cabeçalho mostra "Sorteio concluído". | 🟡 |
+| RF-73 | Botão "📺 Sorteio oficial" no cabeçalho (desligado por padrão) carrega os grupos do sorteio de 11/12/2026 (`officialDraw`, fonte ESPN) já completos, para simular classificação e mata-mata; clicar de novo limpa. | ✅ |
 
 ## 3. Requisitos não funcionais
 

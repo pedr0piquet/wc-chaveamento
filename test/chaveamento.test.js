@@ -1,38 +1,59 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  drawGroups, drawPairs, maxPer, minPer, keepApart, oppositeHalves,
+  drawGroups, drawPairs, groupsFromResult, maxPer, minPer, keepApart, oppositeHalves,
   seedOrder, seededPairs, pairsFromGroups, createBracket, setWinner, champion, podium, carryResults,
   wwc2027,
 } from '../src/index.js';
 
 const draw = (seed) => drawGroups({ pots: wwc2027.pots, ...wwc2027.config, rng: seed });
 
-test('Copa 2027: 300 sorteios respeitam todas as regras da FIFA', () => {
+/** Confere todas as regras da FIFA 2027 num conjunto de grupos já sorteado. */
+function assertFifaRules(groups, tag) {
   const halfOf = (name) => wwc2027.halves.findIndex((h) => h.includes(name));
+  const confeds = (t) => [].concat(t.confed ?? []);
+  assert.equal(groups[0].teams[0].id, 'BRA', 'Brasil em A1');
+  const groupOf = {};
+  for (const g of groups) {
+    assert.equal(g.teams.length, 4);
+    assert.deepEqual(g.teams.map((t) => t.pot).sort(), [0, 1, 2, 3], `${g.name}: um time de cada pote (${tag})`);
+    // Posições do Apêndice B (times em ordem de posição)
+    assert.deepEqual(g.teams.map((t) => t.position), [1, 2, 3, 4]);
+    for (const t of g.teams) assert.equal(t.position, wwc2027.positions[g.name][t.pot], `${t.id} em ${g.name} (${tag})`);
+    const count = {};
+    for (const t of g.teams) for (const c of confeds(t)) count[c] = (count[c] ?? 0) + 1;
+    for (const [confed, n] of Object.entries(count)) {
+      assert.ok(n <= (confed === 'UEFA' ? 2 : 1), `${g.name}: ${n}x ${confed} (${tag})`);
+    }
+    assert.ok(g.teams.some((t) => confeds(t).includes('UEFA')), `${g.name} sem UEFA (${tag})`);
+    for (const t of g.teams) groupOf[t.id] = g.name;
+  }
+  // 1º x 2º e 3º x 4º do ranking em chaves opostas
+  for (const [a, b] of wwc2027.topRanked) {
+    assert.notEqual(halfOf(groupOf[a]), halfOf(groupOf[b]), `${a}/${b} na mesma chave (${tag})`);
+  }
+}
+
+test('Copa 2027: 300 sorteios respeitam todas as regras da FIFA', () => {
   for (let seed = 0; seed < 300; seed++) {
     const { groups, log } = draw(seed);
     assert.equal(log.length, 32);
-    assert.equal(groups[0].teams[0].id, 'BRA', 'Brasil em A1');
-    const groupOf = {};
-    for (const g of groups) {
-      assert.equal(g.teams.length, 4);
-      assert.deepEqual(g.teams.map((t) => t.pot).sort(), [0, 1, 2, 3], 'um time de cada pote');
-      // Posições do Apêndice B (times já vêm ordenados por posição)
-      assert.deepEqual(g.teams.map((t) => t.position), [1, 2, 3, 4]);
-      for (const t of g.teams) assert.equal(t.position, wwc2027.positions[g.name][t.pot]);
-      const count = {};
-      for (const t of g.teams) for (const c of [].concat(t.confed ?? [])) count[c] = (count[c] ?? 0) + 1;
-      for (const [confed, n] of Object.entries(count)) {
-        assert.ok(n <= (confed === 'UEFA' ? 2 : 1), `${g.name}: ${n}x ${confed} (seed ${seed})`);
-      }
-      assert.ok(g.teams.some((t) => t.confed === 'UEFA'), `${g.name} sem UEFA (seed ${seed})`);
-      for (const t of g.teams) groupOf[t.id] = g.name;
+    assertFifaRules(groups, `seed ${seed}`);
+  }
+});
+
+test('sorteio oficial de 11/12/2026 respeita as regras e o motor aceita cada passo', () => {
+  const { groups, log } = groupsFromResult(wwc2027.pots, wwc2027.officialDraw.groups);
+  assert.equal(log.length, 32);
+  assertFifaRules(groups, 'oficial');
+  // Cada time, na ordem de pote, poderia ter ido para o grupo oficial pelas restrições do preset
+  const state = groups.map((g) => ({ name: g.name, teams: [] }));
+  for (const step of log) {
+    const g = state.find((x) => x.name === step.group);
+    for (const rule of wwc2027.config.constraints) {
+      assert.ok(rule(step.team, g, state), `${rule.label} rejeitaria ${step.team.id} em ${step.group}`);
     }
-    // 1º x 2º e 3º x 4º do ranking em chaves opostas
-    for (const [a, b] of wwc2027.topRanked) {
-      assert.notEqual(halfOf(groupOf[a]), halfOf(groupOf[b]), `${a}/${b} na mesma chave (seed ${seed})`);
-    }
+    g.teams.push({ ...step.team, pot: step.pot });
   }
 });
 
@@ -53,7 +74,8 @@ test('minPer reserva vaga para o mínimo por grupo', () => {
   assert.equal(rule({ id: 'ENG', confed: 'UEFA' }, A, groups), false, '2ª UEFA em A deixaria B sem');
   assert.equal(rule({ id: 'ENG', confed: 'UEFA' }, B, groups), true);
   assert.equal(rule({ id: 'USA', confed: 'CONCACAF' }, B, groups), false, 'última vaga de B é da UEFA');
-  assert.equal(rule({ id: 'REP', confed: ['UEFA', 'CONCACAF'] }, B, groups), false, 'repescagem não garante UEFA');
+  // Vaga de repescagem com time da UEFA conta como UEFA (como no sorteio oficial)
+  assert.equal(rule({ id: 'REP', confed: ['UEFA', 'CONCACAF'] }, B, groups), true);
 });
 
 test('oppositeHalves olha os outros grupos', () => {
